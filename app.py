@@ -209,9 +209,13 @@ FIREMNÍ DOKUMENTACE:
             "error": "Byl překročen limit požadavků nebo dostupných kreditů."
         }), 429
 
-    except APIStatusError:
+    except APIStatusError as error:
 
-        app.logger.exception("Hugging Face API status error.")
+        app.logger.error(
+            "HF status: %s, response: %s",
+            error.status_code,
+            error.response.text[:2000]
+        )
 
         return jsonify({
             "error": "AI poskytovatel vrátil chybu."
