@@ -21,21 +21,19 @@ app.config["MAX_CONTENT_LENGTH"] = 32 * 1024
 # 1. ENVIRONMENT VARIABLES
 # ============================================================
 
-HF_TOKEN = os.environ.get("HF_TOKEN")
+# Načtení Gemini API klíče z prostředí
+api_key = (os.getenv("GEMINI_API_KEY") or "").strip()
 
-HF_MODEL = os.environ.get(
-    "HF_MODEL",
-    "deepseek-ai/DeepSeek-V4.1-Flash:cheapest"
+if not api_key:
+    return jsonify({
+        "error": "Na serveru není nastavena proměnná GEMINI_API_KEY."
+    }), 500
+
+# Gemini API endpoint
+endpoint = (
+    "https://generativelanguage.googleapis.com/"
+    "v1beta/models/gemini-3.5-flash-lite:generateContent"
 )
-
-client = None
-
-if HF_TOKEN:
-    client = OpenAI(
-        base_url="https://router.huggingface.co/v1",
-        api_key=HF_TOKEN,
-        timeout=60.0
-    )
 
 
 # ============================================================
